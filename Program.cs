@@ -12,8 +12,8 @@ Raylib.SetWindowState(ConfigFlags.ResizableWindow);
 Raylib.SetTargetFPS(60);
 
 var timerAccumulator = 0.0d;
-const int hzPerSecond = 20000;
-const bool unlockedSpeed = true;
+int hzPerSecond = 20000;
+bool unlockedSpeed = false;
 
 
 RenderTexture2D viewportTexture = Raylib.LoadRenderTexture(emuWidth, emuHeight);
@@ -78,6 +78,20 @@ while (!Raylib.WindowShouldClose())
             chip8Cpu.LoadRom(currentRomPath);
             chip8Cpu.Powered = true;
         }
+    }
+
+    if (Raylib.IsKeyPressed(KeyboardKey.U))
+    {
+        unlockedSpeed = !unlockedSpeed;
+    }
+
+    if (Raylib.IsKeyPressed(KeyboardKey.Equal) || Raylib.IsKeyPressed(KeyboardKey.KpAdd))
+    {
+        hzPerSecond += 1000;
+    }
+    if (Raylib.IsKeyPressed(KeyboardKey.Minus) || Raylib.IsKeyPressed(KeyboardKey.KpSubtract))
+    {
+        hzPerSecond -= 1000;
     }
     if (Raylib.IsFileDropped())
     {
@@ -151,7 +165,9 @@ while (!Raylib.WindowShouldClose())
             Color.White
             );
             UInt64 RealHZPerSecond = InstructionsThisFrame * 60;
-        Raylib.DrawText($"HZ: {RealHZPerSecond}", 0,0,16,Color.Red);
+        Raylib.DrawText($"HZ: {RealHZPerSecond}", 0,0,20,Color.Red);
+        Raylib.DrawText($"Target HZ: {hzPerSecond}", 0,20,20,Color.Red);
+        Raylib.DrawText($"Unlocked: {unlockedSpeed}", 0, 40, 20, Color.Red);
     Raylib.EndDrawing();
 }
 Raylib.UnloadRenderTexture(viewportTexture);
